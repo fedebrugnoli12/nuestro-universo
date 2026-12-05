@@ -9,3 +9,38 @@ const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersect
 function updateCounter(){let diff=Math.max(0,Date.now()-new Date('2026-09-07T00:00:00-03:00').getTime());let v=[Math.floor(diff/86400000),Math.floor(diff/3600000)%24,Math.floor(diff/60000)%60,Math.floor(diff/1000)%60];['days','hours','minutes','seconds'].forEach((id,i)=>$('#'+id).textContent=String(v[i]).padStart(2,'0'))}updateCounter();setInterval(updateCounter,1000);
 window.addEventListener('scroll',()=>{$('#progress').style.width=(100*scrollY/(document.documentElement.scrollHeight-innerHeight))+'%'},{passive:true});
 for(let i=0;i<45;i++){const s=document.createElement('span');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*6+'s';$('#stars').append(s)}
+// CORRECCIÓN DE ELEMENTOS INVISIBLES
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    const elementos = document.querySelectorAll('.reveal');
+
+    if (window.innerWidth <= 800 ||
+        !('IntersectionObserver' in window)) {
+
+        elementos.forEach(el => {
+            el.classList.add('visible');
+        });
+
+        return;
+    }
+
+    const nuevoObservador = new IntersectionObserver(entries => {
+
+        entries.forEach(entry => {
+
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                nuevoObservador.unobserve(entry.target);
+            }
+
+        });
+
+    }, {
+        threshold: 0.01,
+        rootMargin: '0px 0px 60px 0px'
+    });
+
+    elementos.forEach(el => nuevoObservador.observe(el));
+
+});
